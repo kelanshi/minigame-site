@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>打砖块 · 玩一把</title>
+<style>
+  body{margin:0;background:#0f172a;color:#e2e8f0;font-family:-apple-system,"PingFang SC",sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:24px;box-sizing:border-box}
+  a.back{color:#38bdf8;text-decoration:none;font-size:.9rem;align-self:flex-start;margin-bottom:16px}
+  h1{color:#fff;margin:8px 0 4px}
+  .score{color:#38bdf8;margin-bottom:16px;font-size:1.1rem}
+  canvas{background:#1e293b;border-radius:12px;display:block}
+  .tip{color:#64748b;margin-top:12px;font-size:.85rem}
+  .restart{margin-top:12px;padding:10px 24px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-size:1rem;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">← 返回</a>
+<h1>打砖块</h1>
+<div class="score">得分：<span id="score">0</span> · 生命：<span id="lives">3</span></div>
+<canvas id="cv" width="480" height="360"></canvas>
+<div class="tip">← → 移动挡板 · 鼠标 / 触屏也可</div>
+<button class="restart" onclick="restart()">重新开始</button>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const W=cv.width,H=cv.height;
+let paddle,ball,bricks,score,lives,loop;
+const ROWS=5,COLS=8;
+function restart(){paddle={x:W/2-40,y:H-20,w:80,h:12};ball={x:W/2,y:H-40,r:7,dx:3,dy:-3,speed:4};
+  bricks=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)bricks.push({x:c*(W/COLS)+2,y:r*24+30,w:W/COLS-4,h:20,alive:true});
+  score=0;lives=3;update();if(loop)clearInterval(loop);loop=setInterval(tick,16);}
+function update(){document.getElementById('score').textContent=score;document.getElementById('lives').textContent=lives;}
+function tick(){ball.x+=ball.dx;ball.y+=ball.dy;
+  if(ball.x-ball.r<0||ball.x+ball.r>W)ball.dx*=-1;
+  if(ball.y-ball.r<0)ball.dy*=-1;
+  if(ball.y+ball.r>paddle.y&&ball.y-ball.r<paddle.y+paddle.h&&ball.x>paddle.x&&ball.x<paddle.x+paddle.w){ball.dy=-Math.abs(ball.dy);}
+  if(ball.y+ball.r>H){lives--;update();if(lives<=0){clearInterval(loop);alert('😢 游戏结束，得分 '+score);return;}ball={x:W/2,y:H-40,r:7,dx:3,dy:-3,speed:4};}
+  bricks.forEach(b=>{if(b.alive&&ball.x>b.x&&ball.x<b.x+b.w&&ball.y>b.y&&ball.y<b.y+b.h){b.alive=false;ball.dy*=-1;score+=10;update();}});
+  if(bricks.every(b=>!b.alive)){clearInterval(loop);alert('🎉 通关！得分 '+score);return;}
+  draw();}
+function draw(){ctx.fillStyle='#1e293b';ctx.fillRect(0,0,W,H);
+  bricks.forEach((b,i)=>{if(b.alive){ctx.fillStyle=['#f87171','#fb923c','#facc15','#4ade80','#38bdf8'][i%5];ctx.fillRect(b.x,b.y,b.w,b.h);}});
+  ctx.fillStyle='#38bdf8';ctx.fillRect(paddle.x,paddle.y,paddle.w,paddle.h);
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')paddle.x-=25;if(e.key==='ArrowRight')paddle.x+=25;paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x));});
+document.addEventListener('mousemove',e=>{let r=cv.getBoundingClientRect();paddle.x=(e.clientX-r.left)-paddle.w/2;paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x));});
+document.addEventListener('touchmove',e=>{let r=cv.getBoundingClientRect();paddle.x=(e.touches[0].clientX-r.left)-paddle.w/2;paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x));});
+restart();
+</script>
+</body>
+</html>

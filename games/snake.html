@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>贪吃蛇 · 玩一把</title>
+<style>
+  body{margin:0;background:#0f172a;color:#e2e8f0;font-family:-apple-system,"PingFang SC",sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:24px;box-sizing:border-box}
+  a.back{color:#38bdf8;text-decoration:none;font-size:.9rem;align-self:flex-start;margin-bottom:16px}
+  h1{color:#fff;margin:8px 0 4px}
+  .score{color:#38bdf8;margin-bottom:16px;font-size:1.1rem}
+  canvas{background:#1e293b;border-radius:12px}
+  .tip{color:#64748b;margin-top:12px;font-size:.85rem}
+  .restart{margin-top:12px;padding:10px 24px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-size:1rem;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">← 返回</a>
+<h1>贪吃蛇</h1>
+<div class="score">得分：<span id="score">0</span></div>
+<canvas id="cv" width="400" height="400"></canvas>
+<div class="tip">方向键 / 屏幕滑动控制 · 按空格暂停</div>
+<button class="restart" onclick="restart()">重新开始</button>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const G=20,SIZE=cv.width/G;
+let snake,food,dir,nextDir,score,over,loop;
+function restart(){snake=[{x:10,y:10}];dir={x:1,y:0};nextDir={x:1,y:0};score=0;over=false;placeFood();document.getElementById('score').textContent=score;if(loop)clearInterval(loop);loop=setInterval(tick,100);}
+function placeFood(){while(true){let f={x:Math.floor(Math.random()*G),y:Math.floor(Math.random()*G)};if(!snake.some(s=>s.x===f.x&&s.y===f.y)){food=f;break;}}}
+function tick(){dir=nextDir;let head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(head.x<0||head.x>=G||head.y<0||head.y>=G||snake.some(s=>s.x===head.x&&s.y===head.y)){over=true;clearInterval(loop);alert('😢 游戏结束，得分 '+score);return;}
+  snake.unshift(head);
+  if(head.x===food.x&&head.y===food.y){score++;document.getElementById('score').textContent=score;placeFood();}else{snake.pop();}
+  draw();}
+function draw(){ctx.fillStyle='#1e293b';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#ef4444';ctx.fillRect(food.x*SIZE,food.y*SIZE,SIZE,SIZE);
+  snake.forEach((s,i)=>{ctx.fillStyle=i===0?'#22c55e':'#38bdf8';ctx.fillRect(s.x*SIZE,s.y*SIZE,SIZE-1,SIZE-1);});}
+document.addEventListener('keydown',e=>{const k={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}}[e.key];if(k&&!(k.x+dir.x===0&&k.y+dir.y===0))nextDir=k;if(e.key===' '){e.preventDefault();tooglePause();}});
+function tooglePause(){if(over)return;if(loop){clearInterval(loop);loop=null;}else loop=setInterval(tick,100);}
+let ts=null;
+document.addEventListener('touchstart',e=>{ts=[e.touches[0].clientX,e.touches[0].clientY];});
+document.addEventListener('touchend',e=>{if(!ts)return;let dx=e.changedTouches[0].clientX-ts[0],dy=e.changedTouches[0].clientY-ts[1];if(Math.abs(dx)<20&&Math.abs(dy)<20)return;let k=Math.abs(dx)>Math.abs(dy)?(dx>0?{x:1,y:0}:{x:-1,y:0}):(dy>0?{x:0,y:1}:{x:0,y:-1});if(!(k.x+dir.x===0&&k.y+dir.y===0))nextDir=k;ts=null;});
+restart();
+</script>
+</body>
+</html>

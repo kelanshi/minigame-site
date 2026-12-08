@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>井字棋 · 玩一把</title>
+<style>
+  body{margin:0;background:#0f172a;color:#e2e8f0;font-family:-apple-system,"PingFang SC",sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:24px;box-sizing:border-box}
+  a.back{color:#38bdf8;text-decoration:none;font-size:.9rem;align-self:flex-start;margin-bottom:16px}
+  h1{color:#fff;margin:8px 0 4px}
+  .status{color:#38bdf8;margin-bottom:16px;font-size:1.1rem}
+  .board{display:grid;grid-template-columns:repeat(3,90px);grid-template-rows:repeat(3,90px);gap:8px}
+  .cell{background:#1e293b;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:3rem;cursor:pointer;color:#fff}
+  .restart{margin-top:20px;padding:10px 24px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-size:1rem;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">← 返回</a>
+<h1>井字棋 · 人机对战</h1>
+<div class="status" id="status">你的回合（X）</div>
+<div class="board" id="board"></div>
+<button class="restart" onclick="restart()">重新开始</button>
+<script>
+let grid,over;const board=document.getElementById('board'),status=document.getElementById('status');
+function restart(){grid=Array(9).fill('');over=false;board.innerHTML='';for(let i=0;i<9;i++){let d=document.createElement('div');d.className='cell';d.onclick=()=>playerMove(i);board.appendChild(d);}status.textContent='你的回合（X）';}
+function winner(g){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(let[a,b,c]of L){if(g[a]&&g[a]===g[b]&&g[a]===g[c])return g[a];}return null;}
+function playerMove(i){if(over||grid[i])return;grid[i]='X';render();
+  let w=winner(grid);if(w){end(w);return;}if(grid.every(v=>v)){end(null);return;}
+  status.textContent='电脑思考中…';setTimeout(()=>{aiMove();},200);}
+function aiMove(){let w=winner(grid);if(w){end(w);return;}
+  // win or block or center or random
+  let move=bestMove();
+  grid[move]='O';render();w=winner(grid);if(w){end(w);return;}if(grid.every(v=>v)){end(null);return;}status.textContent='你的回合（X）';}
+function bestMove(){for(let p of['O','X']){for(let i=0;i<9;i++)if(!grid[i]){grid[i]=p;if(winner(grid)===p){grid[i]='';return i;}grid[i]='';}}
+  if(!grid[4])return 4;const corners=[0,2,6,8].filter(i=>!grid[i]);if(corners.length)return corners[0];
+  return grid.findIndex(v=>!v);}
+function render(){let cells=board.children;for(let i=0;i<9;i++)cells[i].textContent=grid[i];}
+function end(w){over=true;status.textContent=w?('🎉 '+(w==='X'?'你赢了！':'电脑赢了！')):'🤝 平局！';}
+restart();
+</script>
+</body>
+</html>
